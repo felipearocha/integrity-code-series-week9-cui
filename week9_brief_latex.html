@@ -291,7 +291,7 @@
 <!-- ══════════════════════════════════════════════════════════ -->
 <h2>3. Governing Physics</h2>
 
-<p>Domain: 1D radial $r$ across the steel pipe wall, insulation annulus, and outer aluminium cladding. The mesh exposes an axial coordinate $z$ but the PDE solvers do not couple along $z$ in v1.1.0 &mdash; it is reserved for future work (&sect;9). Three fully coupled radial PDEs solved by Strang operator splitting.</p>
+<p>Domain: 1D radial $r$ across the steel pipe wall, insulation annulus, and outer aluminium cladding. The mesh exposes an axial coordinate $z$ but the PDE solvers do not couple along $z$ in v1.1.0 &mdash; it is reserved for future work (&sect;9). Two coupled radial PDEs plus Butler-Volmer kinetics, solved by Strang operator splitting.</p>
 
 <!-- FIELD 1 -->
 <h3>Field 1 &mdash; Fourier Heat Conduction with Effective Medium</h3>
@@ -344,7 +344,7 @@
   $$
   <div class="eq-note">
     $D_\theta(\theta_w)$ &mdash; isothermal moisture diffusivity [m&#x00B2; s&#x207B;&#x00B9;]; capillary transport driven by matric potential gradient.<br>
-    $D_T(\theta_w, T)$ &mdash; Philip-de Vries thermally driven vapour flux diffusivity [m&#x00B2; s&#x207B;&#x00B9; K&#x207B;&#x00B9;]; moisture is drawn <em>toward</em> the hot pipe surface (gradient opposes thermal gradient).<br>
+    $D_T(\theta_w, T)$ &mdash; Philip-de Vries thermally driven vapour flux diffusivity [m&#x00B2; s&#x207B;&#x00B9; K&#x207B;&#x00B9;]; with $D_T &gt; 0$ it moves moisture from hot to cold, away from the pipe surface.<br>
     The holiday is modelled as a parametric Dirichlet boundary (Eq.&nbsp;2c) rather than a volumetric source. The strength parameter $S_{\text{mag}}$ at that boundary is the target of the inverse problem (&sect;4). <span class="badge">INVERSE TARGET</span>
   </div>
 </div>
@@ -357,15 +357,11 @@
   $$
   $$
     D_T(\theta_w, T)
-    = D_{v,\text{atm}}\,\frac{M_w}{R\,T}\,
-      \frac{\rho_w\,g\,h_c(\theta_w)}{\rho_w}\,
-      \xi(\theta_w)
+    = 0.05\,D_{\theta,0}\,\theta_w\,\frac{T}{373.15\ \text{K}}
     \tag{2b}
   $$
   <div class="eq-note">
-    $D_{v,\text{atm}}$ &mdash; vapour diffusivity in air, $\approx 2.6\times10^{-5}$ m&#x00B2; s&#x207B;&#x00B9; at 25&deg;C.<br>
-    $h_c(\theta_w)$ &mdash; capillary pressure head [m]; material-specific retention curve.<br>
-    $\xi(\theta_w)$ &mdash; tortuosity factor of the insulation pore network.
+    Simplified thermal diffusivity <span class="assumed">[ASSUMED]</span>, as coded in <code>src/moisture_field.py</code>.
   </div>
 </div>
 
