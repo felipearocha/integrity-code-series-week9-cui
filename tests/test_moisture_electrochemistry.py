@@ -144,3 +144,16 @@ class TestElectrochemistry:
         v_yr = wall_loss_rate(T_PROCESS, 0.3)
         wl = faraday_step(0.0, T_PROCESS, 0.3, SEC_PER_YR)
         assert abs(wl - v_yr) / v_yr < 0.01
+
+
+def test_moisture_radial_operator_hand_value():
+    """theta = c + a*r^2 at uniform T: (1/r) d/dr(r D dtheta/dr) = 4 a D."""
+    mesh = build_mesh(n_r_steel=3, n_r_ins=8, n_r_clad=2)
+    r = mesh["r"]
+    c, a, dt = 0.30, 0.01, 1000.0
+    theta = c + a * r**2
+    T = np.full(mesh["nr"], 350.0)
+    new = moisture_step(mesh, theta, T, np.zeros(mesh["nr"]), dt)
+    i = mesh["ins_slice"].start + 3
+    rate = (new[i] - theta[i]) / dt
+    assert rate == pytest.approx(4 * a * D_theta(theta[i]), rel=0.01, abs=0)
