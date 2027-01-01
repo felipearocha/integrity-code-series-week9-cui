@@ -11,7 +11,7 @@
 
 ## Validation
 
-- [ ] `pytest tests/ -v` — all 156 tests pass locally
+- [ ] `pytest tests/ -v` — all 162 tests pass locally
 - [ ] `python validation/benchmarks.py` — all 5 benchmarks pass
 - [ ] `python run_all.py` — pipeline completes; figures regenerate cleanly
 - [ ] `ruff check .` and `ruff format --check .` clean
@@ -19,7 +19,7 @@
 
 ## Baseline check
 
-- [ ] `wl(10yr) = 0.1360 mm` for the deterministic baseline (unchanged)
+- [ ] `wl(10yr) = 0.1369 mm` for the deterministic baseline (unchanged)
 - [ ] If changed, the new value is justified and documented in CHANGELOG
 
 ## Documentation

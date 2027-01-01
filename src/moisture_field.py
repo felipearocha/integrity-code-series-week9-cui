@@ -70,7 +70,7 @@ def moisture_step(mesh, theta_w, T, S_moisture, dt, theta_outer=THETA_SAT):
         # Radial diffusion: (1/r) d/dr(r*D*d_theta/dr)
         flux_m = Dm * 0.5 * (r[i - 1] + r[i]) * (theta_w[i] - theta_w[i - 1]) / drm
         flux_p = Dp * 0.5 * (r[i] + r[i + 1]) * (theta_w[i + 1] - theta_w[i]) / drp
-        # Thermal flux (moisture toward hot pipe: positive dT/dr toward inner -> DT > 0)
+        # Thermal term; with D_T > 0 moisture moves from hot to cold, away from the pipe
         flux_T_m = DT_m * 0.5 * (r[i - 1] + r[i]) * dTdr_m
         flux_T_p = DT_p * 0.5 * (r[i] + r[i + 1]) * dTdr_p
 

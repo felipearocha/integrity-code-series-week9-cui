@@ -20,10 +20,21 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 - Corrected the description of PHMSA-2026-1520: it clarifies hazardous liquid
   integrity management guidance and does not address external corrosion threats.
 - Corrected the stable moisture timestep in `EXECUTION_ORDER.md` (0.12 days),
-  the figure count (7), test counts (156) and the `cd REPO` placeholder.
+  the figure count (7), test counts and the `cd REPO` placeholder.
 
 ### Fixed (model)
 
+- Moisture: the radial fluxes used a quarter of `r_a + r_b` instead of half, so
+  transport ran at half the stated diffusivity.
+- Thermal: the first insulation cell took a steel/insulation average
+  conductivity (about 25 W/m/K). Each interval now uses its own material.
+- Thermal: the radial stencil missed `1/dr`, and Crank-Nicolson at 30-day steps
+  rings once the units are right. The step is now backward Euler.
+- The baseline stopped at 9.94 yr (121 steps); it now ends at 10 yr.
+  Wall loss at 10 yr 0.1360 -> 0.1369 mm, cladding temperature 58.6 -> 54.2 C,
+  inverse errors 0.2/0.0/0.9 % -> 0.1/0.0/0.3 %, FAD points 122 -> 123.
+  Monte Carlo results are unchanged (closed form).
+- Iso-risk panel: PoF values were paired with the wrong grid points.
 - FAD curve: the code used the BS 7910 Option 1 prefactor with the API exponent.
   It now uses the API 579-1 Level 2 curve as quoted by Bourga et al. (2016).
   `Kr(Lr = 1)` 0.5433 -> 0.5723; no assessment point changes status.

@@ -157,10 +157,7 @@ $$
 -\lambda\,\frac{\partial T}{\partial r}\Big|_{\text{outer}}
 = h_{\text{conv}}\,(T - T_\infty) + \varepsilon\,\sigma\,(T^{4} - T_\infty^{4}) \tag{1b}
 $$
-$$
-\frac{\partial T}{\partial z}\Big|_{\text{ends}} = 0 \tag{1c}
-$$
-<p>(1a) inner-wall Dirichlet · (1b) Robin convective + radiative outer cladding · (1c) adiabatic axial ends. Cladding emissivity $\varepsilon$ <code>[ASSUMED]</code>, $h_{\text{conv}}$ <code>[ASSUMED]</code>.</p>
+<p>(1a) inner-wall Dirichlet · (1b) Robin convective + radiative outer cladding · the model is 1D radial, with no axial direction. Cladding emissivity $\varepsilon$ <code>[ASSUMED]</code>, $h_{\text{conv}}$ <code>[ASSUMED]</code>.</p>
 <p>Code: <span class="code-ref">src/thermal_field.py → build_thermal_system</span>.</p>
 </div>
 
@@ -184,7 +181,7 @@ $$
 D_\theta(\theta_w) = D_{\theta 0}\,e^{\,\beta_\theta \theta_w} \tag{2a}
 $$
 $$
-D_T(\theta_w, T) = D_{\text{vap,atm}}\,\xi(\theta_w)\,f(\theta_w, T) \tag{2b}
+D_T(\theta_w, T) = 0.05\,D_{\theta 0}\,\theta_w\,\frac{T}{373.15\ \text{K}} \tag{2b}
 $$
 $$
 \theta_w\big|_{\text{holiday}} = f\,\Theta_{\text{SAT}} + (1-f)\,\Theta_{\text{INIT}},
@@ -242,7 +239,7 @@ L_{\text{TH}}(\Delta t) \circ
 L_{\text{HY}}\!\left(\tfrac{\Delta t}{2}\right) \circ
 L_{\text{EC}}\!\left(\tfrac{\Delta t}{2}\right)\, u^{\,n}
 $$
-<p>Second-order symmetric splitting of the electrochemistry (EC), hygrothermal (HY), and thermal (TH) sub-operators.</p>
+<p>Symmetric splitting of the electrochemistry (EC), hygrothermal (HY), and thermal (TH) sub-operators. The moisture (explicit Euler) and thermal (backward Euler) solvers are first order in time.</p>
 <p class="src">SOURCE: Strang symmetric operator splitting.</p>
 <p>Code: <span class="code-ref">src/coupled_solver.py → run_coupled</span>.</p>
 </div>
@@ -298,7 +295,7 @@ $$
 </div>
 
 <footer>
-  Integrity Code Series — Week 9 · Felipe Rocha · 156 / 156 tests passing · 5 analytical benchmarks<br>
+  Integrity Code Series — Week 9 · Felipe Rocha · 162 / 162 tests passing · 5 analytical benchmarks<br>
   Browse the rendered panels in <code>assets/</code> for visual results.
 </footer>
 
