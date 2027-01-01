@@ -6,7 +6,7 @@ BCs:
   T(r_i) = T_process           (Dirichlet inner wall)
   -lambda*dT/dr|r_o_clad = h*(T-T_inf) + eps*sigma*(T^4-T_inf^4)  (Robin outer)
 
-Solved with Crank-Nicolson (theta=0.5) on the radial grid.
+Solved with backward Euler on the radial grid.
 """
 
 import numpy as np
@@ -14,6 +14,7 @@ from scipy.linalg import solve_banded
 
 from src.constants import (
     CLAD_EMISS,
+    CLAD_K,
     H_CONV,
     INS_CP_DRY,
     INS_K_DRY,
@@ -46,7 +47,7 @@ def rho_cp_eff(theta_w, is_ins):
 
 def build_thermal_system(mesh, T, theta_w, Q_corr, dt):
     """
-    Build tridiagonal system for Crank-Nicolson thermal step.
+    Build tridiagonal system for one implicit thermal step.
     Returns (ab, rhs) for scipy solve_banded (banded form).
     """
     r = mesh["r"]
@@ -55,11 +56,15 @@ def build_thermal_system(mesh, T, theta_w, Q_corr, dt):
     ins_mask = np.zeros(nr, dtype=bool)
     ins_mask[ins_sl] = True
 
-    lam = np.array([lambda_eff(theta_w[i], ins_mask[i]) for i in range(nr)])
     rhocp = np.array([rho_cp_eff(theta_w[i], ins_mask[i]) for i in range(nr)])
 
-    # Half-point conductivities
-    lam_half = 0.5 * (lam[:-1] + lam[1:])
+    # Conductivity of each interval from the material that fills it. The node at
+    # r_o is steel and the node at r_ins is insulation, so averaging nodal values
+    # would give the adjacent layer the wrong material.
+    lam_half = np.full(nr - 1, STEEL_K)
+    for j in range(ins_sl.start - 1, ins_sl.stop - 1):  # r_o to r_ins
+        lam_half[j] = lambda_eff(theta_w[max(j, ins_sl.start) : j + 2].mean(), True)
+    lam_half[ins_sl.stop - 1 :] = CLAD_K
     dr = np.diff(r)
     r_half = 0.5 * (r[:-1] + r[1:])
 
@@ -73,7 +78,8 @@ def build_thermal_system(mesh, T, theta_w, Q_corr, dt):
     diag[0] = 1.0
     rhs[0] = T_PROCESS
 
-    # Interior nodes (Crank-Nicolson)
+    # Interior nodes (backward Euler: dt is far longer than the thermal time
+    # constant, where Crank-Nicolson rings undamped)
     for i in range(1, nr - 1):
         drm = dr[i - 1]  # dr to left
         drp = dr[i]  # dr to right
@@ -83,20 +89,14 @@ def build_thermal_system(mesh, T, theta_w, Q_corr, dt):
         lp = lam_half[i]
         rc = rhocp[i]
         rc_dt = rc / dt
-        coeff_m = lm * rm / (drm * r[i])
-        coeff_p = lp * rp / (drp * r[i])
+        dr_avg = 0.5 * (drm + drp)
+        coeff_m = lm * rm / (drm * r[i] * dr_avg)
+        coeff_p = lp * rp / (drp * r[i] * dr_avg)
 
-        lower[i - 1] = -0.5 * coeff_m
-        diag[i] = rc_dt + 0.5 * (coeff_m + coeff_p)
-        upper[i] = -0.5 * coeff_p
-
-        # RHS (explicit half from current step)
-        rhs[i] = (
-            (rc_dt - 0.5 * (coeff_m + coeff_p)) * T[i]
-            + 0.5 * coeff_m * T[i - 1]
-            + 0.5 * coeff_p * T[i + 1]
-            + Q_corr[i]
-        )
+        lower[i - 1] = -coeff_m
+        diag[i] = rc_dt + coeff_m + coeff_p
+        upper[i] = -coeff_p
+        rhs[i] = rc_dt * T[i] + Q_corr[i]
 
     # Outer BC (Robin: convection + radiation), linearise radiation
     i = nr - 1

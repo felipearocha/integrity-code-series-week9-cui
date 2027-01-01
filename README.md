@@ -3,7 +3,7 @@
 [![CI](https://github.com/felipearocha/integrity-code-series-week9-cui/actions/workflows/ci.yml/badge.svg)](https://github.com/felipearocha/integrity-code-series-week9-cui/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-[![Tests: 156 passing](https://img.shields.io/badge/tests-156%20passing-brightgreen.svg)](tests)
+[![Tests: 162 passing](https://img.shields.io/badge/tests-162%20passing-brightgreen.svg)](tests)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20172508.svg)](https://doi.org/10.5281/zenodo.20172508)
 
@@ -39,14 +39,14 @@ From `python run_all.py` (seed 42). The inputs are the nominal and `[ASSUMED]` v
 
 | Output | Value |
 |---|---|
-| Deterministic wall loss at 10 yr | 0.1360 mm (about 0.014 mm/yr) |
-| Cladding temperature at 10 yr | 58.6 C |
+| Deterministic wall loss at 10 yr | 0.1369 mm (about 0.014 mm/yr) |
+| Cladding temperature at 10 yr | 54.2 C |
 | Monte Carlo, N = 10,000, wall loss at 10 yr | P50 = 0.1374 mm, P95 = 0.4328 mm |
 | PoF at 10 yr (wall loss above 20% of nominal wall) | 0.0002, no perforations |
 | Spearman rank correlation with wall loss | $i_{0,\mathrm{ref}}$ +0.70, $E_a$ +0.69, $S_{\mathrm{mag}}$ +0.02, $\theta_{\mathrm{crit}}$ 0.00 |
 | GBR surrogate | $R^2$ = 0.9370, MAE = 0.0263 mm |
-| Inverse recovery of $S_{\mathrm{mag}}$, 0.03 K noise | errors of 0.2%, 0.0% and 0.9% |
-| FAD, 10 yr baseline | 0 of 122 points unacceptable |
+| Inverse recovery of $S_{\mathrm{mag}}$, 0.03 K noise | errors of 0.1%, 0.0% and 0.3% |
+| FAD, 10 yr baseline | 0 of 123 points unacceptable |
 
 Wall loss is controlled by the two kinetic parameters. The insulation wets within about a month
 in the baseline, so the moisture source hardly matters over 10 years. Figures are generated in
@@ -78,6 +78,9 @@ T(r_i) = T_{\mathrm{process}}, \qquad -\lambda\,\left.\frac{\partial T}{\partial
 
 $r_i$ is the inner radius, $h_{\mathrm{conv}}$ the film coefficient [W/m²/K], $\epsilon$ the
 emissivity, $\sigma$ the Stefan-Boltzmann constant and $T_\infty$ the ambient temperature [K].
+
+Time integration is backward Euler: the 30-day outer step is far longer than the thermal time
+constant of the insulation (about an hour).
 
 ### Field 2 — Philip-de Vries hygrothermal moisture transport (Eq. 2)
 
@@ -165,7 +168,7 @@ formulation is out of scope.
 ```
 
 The samples use the closed form below, not the coupled solver. It sets $T = T_{\mathrm{process}}$
-and matches the coupled baseline within 1.2% at nominal parameters (0.1376 mm against 0.1360 mm):
+and matches the coupled baseline within 0.6% at nominal parameters (0.1376 mm against 0.1369 mm):
 
 ```math
 W_L(t) = \frac{M_{\mathrm{Fe}}\,i_{\mathrm{corr}}(T_{\mathrm{process}})}{n\,F\,\rho_{\mathrm{steel}}}\;\max\!\left(t - \frac{\theta_{\mathrm{crit}}}{S_{\mathrm{mag}}},\;0\right)
@@ -189,7 +192,7 @@ cd integrity-code-series-week9-cui
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python run_all.py        # about 1-2 min on a laptop; produces 7 figures + 1 GIF + audit_chain.json
-pytest tests/ -v         # 156 tests
+pytest tests/ -v         # 162 tests
 python validation/benchmarks.py   # 5 analytical benchmarks
 ```
 
@@ -197,9 +200,12 @@ python validation/benchmarks.py   # 5 analytical benchmarks
 
 - **1D radial.** There is no axial or circumferential variation, so a holiday acts on the whole
   outer boundary.
+- **No phase change.** The insulation holds liquid water against a 120 C pipe: there is no
+  boiling, evaporation or dry-out (water boils at 100 C at atmospheric pressure), so wet/dry
+  cycling is not represented.
 - **The Monte Carlo is a closed form,** and it has no thermal or moisture-transport feedback.
   Insulation conductivity and holiday size are not sampled, because the coupled solver is
-  insensitive to the first (0.13601 mm against 0.13600 mm at 0.03 and 0.06 W/m/K) and the model
+  insensitive to the first (0.13687 mm at both 0.03 and 0.06 W/m/K) and the model
   has no term for the second.
 - **Corrosion rates are not calibrated.** The baseline rate of about 0.014 mm/yr is far below the
   field rates of up to 1.2 mm/yr reported by Cuervo & McQueen (2022). $i_{0,\mathrm{ref}}$ and
@@ -224,7 +230,7 @@ integrity-code-series-week9-cui/
 ├── src/
 │   ├── constants.py          Physical constants, [ASSUMED] flags
 │   ├── geometry.py           Radial FDM mesh (axial nodes unused)
-│   ├── thermal_field.py      Fourier PDE solver (Crank-Nicolson)
+│   ├── thermal_field.py      Fourier PDE solver (backward Euler)
 │   ├── moisture_field.py     Philip-de Vries solver (explicit, sub-stepped)
 │   ├── electrochemistry.py   Butler-Volmer + Faraday wall loss
 │   ├── coupled_solver.py     Strang operator splitting, baseline runner

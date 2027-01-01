@@ -18,13 +18,13 @@ above all.
    or material constant must reference the source (API code clause, peer-reviewed
    paper, or an `[ASSUMED]` flag with rationale). Update both the source code
    comment AND the README equation block.
-2. **Tests stay green.** All 156 tests must pass on Python 3.11, 3.12, and 3.13
+2. **Tests stay green.** All 162 tests must pass on Python 3.11, 3.12, and 3.13
    before a PR is mergeable. CI enforces this.
 3. **Benchmarks stay tight.** The five analytical benchmarks in
    `validation/benchmarks.py` must close to within their existing tolerances
    (Faraday < 0.05 %, Arrhenius exact, BV→Tafel < 5 %, etc.).
 4. **No silent baseline drift.** `run_all.py` `[1/9]` reports
-   `wl(10yr) = 0.1360 mm` for the deterministic baseline. If your change moves
+   `wl(10yr) = 0.1369 mm` for the deterministic baseline. If your change moves
    that number, document the reason in `CHANGELOG.md` and explain it in the PR.
 5. **Honest documentation.** If a feature is partial or has a constraint,
    say so in the README and the relevant docstring. The previous "DFOS inverse"
@@ -41,7 +41,7 @@ source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"                # installs runtime + dev tooling
 
 # Sanity check
-pytest tests/ -v                       # 156 tests
+pytest tests/ -v                       # 162 tests
 python validation/benchmarks.py        # 5 analytical benchmarks
 python run_all.py                      # full pipeline, ~70 s
 ```

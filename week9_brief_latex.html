@@ -291,7 +291,7 @@
 <!-- ══════════════════════════════════════════════════════════ -->
 <h2>3. Governing Physics</h2>
 
-<p>Domain: 1D radial $r$ across the steel pipe wall, insulation annulus, and outer aluminium cladding. The mesh exposes an axial coordinate $z$ but the PDE solvers do not couple along $z$ in v1.1.0 &mdash; it is reserved for future work (&sect;9). Three fully coupled radial PDEs solved by Strang operator splitting.</p>
+<p>Domain: 1D radial $r$ across the steel pipe wall, insulation annulus, and outer aluminium cladding. The mesh exposes an axial coordinate $z$ but the PDE solvers do not couple along $z$ in v1.1.0 &mdash; it is reserved for future work (&sect;9). Two coupled radial PDEs plus Butler-Volmer kinetics, solved by Strang operator splitting.</p>
 
 <!-- FIELD 1 -->
 <h3>Field 1 &mdash; Fourier Heat Conduction with Effective Medium</h3>
@@ -344,7 +344,7 @@
   $$
   <div class="eq-note">
     $D_\theta(\theta_w)$ &mdash; isothermal moisture diffusivity [m&#x00B2; s&#x207B;&#x00B9;]; capillary transport driven by matric potential gradient.<br>
-    $D_T(\theta_w, T)$ &mdash; Philip-de Vries thermally driven vapour flux diffusivity [m&#x00B2; s&#x207B;&#x00B9; K&#x207B;&#x00B9;]; moisture is drawn <em>toward</em> the hot pipe surface (gradient opposes thermal gradient).<br>
+    $D_T(\theta_w, T)$ &mdash; Philip-de Vries thermally driven vapour flux diffusivity [m&#x00B2; s&#x207B;&#x00B9; K&#x207B;&#x00B9;]; with $D_T &gt; 0$ it moves moisture from hot to cold, away from the pipe surface.<br>
     The holiday is modelled as a parametric Dirichlet boundary (Eq.&nbsp;2c) rather than a volumetric source. The strength parameter $S_{\text{mag}}$ at that boundary is the target of the inverse problem (&sect;4). <span class="badge">INVERSE TARGET</span>
   </div>
 </div>
@@ -357,15 +357,11 @@
   $$
   $$
     D_T(\theta_w, T)
-    = D_{v,\text{atm}}\,\frac{M_w}{R\,T}\,
-      \frac{\rho_w\,g\,h_c(\theta_w)}{\rho_w}\,
-      \xi(\theta_w)
+    = 0.05\,D_{\theta,0}\,\theta_w\,\frac{T}{373.15\ \text{K}}
     \tag{2b}
   $$
   <div class="eq-note">
-    $D_{v,\text{atm}}$ &mdash; vapour diffusivity in air, $\approx 2.6\times10^{-5}$ m&#x00B2; s&#x207B;&#x00B9; at 25&deg;C.<br>
-    $h_c(\theta_w)$ &mdash; capillary pressure head [m]; material-specific retention curve.<br>
-    $\xi(\theta_w)$ &mdash; tortuosity factor of the insulation pore network.
+    Simplified thermal diffusivity <span class="assumed">[ASSUMED]</span>, as coded in <code>src/moisture_field.py</code>.
   </div>
 </div>
 
@@ -457,10 +453,10 @@
     \tag{5}
   $$
   <div class="eq-note">
-    $\mathcal{L}_{\text{TH}}$ &mdash; Fourier thermal operator (Crank-Nicolson, $\mathcal{O}(\Delta t^2)$).<br>
-    $\mathcal{L}_{\text{HY}}$ &mdash; Philip-de Vries hygrothermal operator (Crank-Nicolson, $\mathcal{O}(\Delta t^2)$).<br>
+    $\mathcal{L}_{\text{TH}}$ &mdash; Fourier thermal operator (backward Euler, $\mathcal{O}(\Delta t)$).<br>
+    $\mathcal{L}_{\text{HY}}$ &mdash; Philip-de Vries hygrothermal operator (explicit Euler, sub-stepped, $\mathcal{O}(\Delta t)$).<br>
     $\mathcal{L}_{\text{EC}}$ &mdash; Butler-Volmer + Faraday wall-loss operator (explicit Euler, $\mathcal{O}(\Delta t)$, sub-stepped).<br>
-    Strang splitting achieves global second-order accuracy in time when all sub-operators are at least $\mathcal{O}(\Delta t^2)$.
+    The sequence is symmetric, but the sub-solvers are first order in time, so the scheme is not second-order overall.
   </div>
 </div>
 
@@ -526,9 +522,9 @@
   <div class="eq-label">Synthetic test cases &mdash; recovery accuracy</div>
   <table>
     <tr><th>$S_{\text{true}}$ [m&#x00B3; m&#x207B;&#x00B3; s&#x207B;&#x00B9;]</th><th>$S_{\text{opt}}$</th><th>Relative error</th></tr>
-    <tr><td>$2.0\times10^{-7}$</td><td>$2.0\times10^{-7}$</td><td>0.2 %</td></tr>
+    <tr><td>$2.0\times10^{-7}$</td><td>$2.0\times10^{-7}$</td><td>0.1 %</td></tr>
     <tr><td>$5.0\times10^{-7}$</td><td>$5.0\times10^{-7}$</td><td>0.0 %</td></tr>
-    <tr><td>$8.0\times10^{-7}$</td><td>$7.9\times10^{-7}$</td><td>0.9 %</td></tr>
+    <tr><td>$8.0\times10^{-7}$</td><td>$8.0\times10^{-7}$</td><td>0.3 %</td></tr>
   </table>
   <div class="eq-note">
     Synthetic DFOS observation: $T_{\text{obs}} = T_{\text{model}}(S_{\text{true}}) + \mathcal{N}(0, 0.03 \text{ K})$. Search interval $[0,\, 10^{-6}]$. All three cases recover within 1 % &mdash; locked as a regression test in <code>tests/test_remaining.py::test_inverse_recovers_S_within_tolerance</code> at a 5 % tolerance.
@@ -537,7 +533,7 @@
 
 <div class="eq-block">
   <div class="eq-label">Surrogate acceleration (GBR)</div>
-  <p>A Gradient Boosting Regressor surrogate maps the 6-parameter UQ feature space directly to the wall-loss endpoint, supporting fast sensitivity analysis on $N = 10{,}000$ Monte Carlo samples (&sect;5):</p>
+  <p>A Gradient Boosting Regressor surrogate maps the 4-parameter UQ feature space directly to the wall-loss endpoint, supporting fast sensitivity analysis on $N = 10{,}000$ Monte Carlo samples (&sect;5):</p>
   $$
     \widehat{\text{WT}}(\boldsymbol{\xi})
     \approx \text{WT}_{\text{model}}(\boldsymbol{\xi}),
@@ -633,13 +629,13 @@
   <tr>
     <td>Sensor integration</td>
     <td>None</td>
-    <td>Single-point DFOS noise model ($\sigma = 0.03$ K) + UQ over 6 parameters via LHS</td>
+    <td>Single-point DFOS noise model ($\sigma = 0.03$ K) + UQ over 4 parameters via LHS</td>
     <td><span class="badge">New</span></td>
   </tr>
   <tr>
     <td>Test coverage</td>
     <td>n/a</td>
-    <td>156 unit + integration tests, 5 analytical benchmarks (Faraday 0.034 %, Arrhenius 0 %)</td>
+    <td>162 unit + integration tests, 5 analytical benchmarks (Faraday 0.034 %, Arrhenius 0 %)</td>
     <td><span class="badge">New</span></td>
   </tr>
 </table>
@@ -668,15 +664,15 @@
 <h2>9. Verification Status</h2>
 <table>
   <tr><th>Concern</th><th>Status</th><th>Evidence</th></tr>
-  <tr><td>Commonly cited CUI range (50&ndash;175&deg;C)</td><td class="gate-pass">PASS</td><td>Baseline at 120&deg;C reproduces $i_{\text{corr}}$ peak; deterministic 10-yr WT $= 0.136$ mm.</td></tr>
+  <tr><td>Commonly cited CUI range (50&ndash;175&deg;C)</td><td class="gate-pass">PASS</td><td>Baseline process temperature 120&deg;C; deterministic 10-yr wall loss $= 0.137$ mm.</td></tr>
   <tr><td>FAD uses API 579-1 Level 2</td><td class="gate-pass">PASS</td><td>$f(L_r)$ matches Eq.&nbsp;(13); $L_{r,\max}$ derived from X52 SMYS/UTS; trajectory plotted in panel&nbsp;G.</td></tr>
-  <tr><td>Strang splitting 2nd-order in time</td><td class="gate-pass">PASS</td><td>EC&middot;HY&middot;TH&middot;HY&middot;EC schedule with EC at $\Delta t/2$, TH at $\Delta t$; CN sub-operators are $\mathcal{O}(\Delta t^2)$.</td></tr>
-  <tr><td>Analytical benchmarks close</td><td class="gate-pass">PASS</td><td>Faraday 0.034 %, Arrhenius 0 %, Butler-Volmer&rarr;Tafel 0 %, $D_\theta$ scaling 0 %, steady-state $T_{\text{outer}}$ 0.79 K vs slab approximation.</td></tr>
+  <tr><td>Strang splitting 2nd-order in time</td><td class="gate-fail">NOT MET</td><td>Symmetric EC&middot;HY&middot;TH&middot;HY&middot;EC sequence, but the moisture and thermal solvers are first order in time.</td></tr>
+  <tr><td>Analytical benchmarks close</td><td class="gate-pass">PASS</td><td>Faraday 0.034 %, Arrhenius 0 %, Butler-Volmer&rarr;Tafel 0 %, $D_\theta$ scaling 0 %, steady-state $T_{\text{outer}}$ 1.20 K vs slab approximation.</td></tr>
   <tr><td>Inverse problem identifiable on stated range</td><td class="gate-pass">PASS</td><td>Recovery error &lt; 1 % on $S \in [0, S_{\text{ref}}]$ in 3/3 synthetic cases; locked as regression test. Above $S_{\text{ref}}$ the BC saturates &mdash; explicitly out of identifiable range.</td></tr>
   <tr><td>Adjoint formulation</td><td class="gate-fail">NOT IMPLEMENTED</td><td>Out of scope for v1.1.0. The 1D single-parameter inverse uses golden-section line search; finite-difference cost is negligible at this dimensionality.</td></tr>
   <tr><td>2D axisymmetric coupling along $z$</td><td class="gate-fail">NOT IMPLEMENTED</td><td>Geometry mesh has axial nodes but PDE solvers are 1D radial. Documented as known limitation; future work.</td></tr>
   <tr><td>Cybersecurity (STRIDE on DFOS)</td><td class="gate-pass">PASS</td><td>Threat model in README; SHA-256 audit chain with tamper detection (regression-tested); OT-segment VLAN for DFOS network.</td></tr>
-  <tr><td>Reproducibility</td><td class="gate-pass">PASS</td><td>156 tests, 5 benchmarks, $\sim 2$ min deterministic pipeline. CI matrix on Python 3.11&ndash;3.13 &times; Ubuntu/macOS/Windows. Generated artefacts attached to GitHub release.</td></tr>
+  <tr><td>Reproducibility</td><td class="gate-pass">PASS</td><td>162 tests, 5 benchmarks, $\sim 2$ min deterministic pipeline. CI matrix on Python 3.11&ndash;3.13 &times; Ubuntu/macOS/Windows. Generated artefacts attached to GitHub release.</td></tr>
 </table>
 
 <hr class="section-rule">
