@@ -118,3 +118,13 @@ def test_wet_steady_state_matches_cylindrical_resistance(n_r_ins):
     mesh = build_mesh(n_r_steel=3, n_r_ins=n_r_ins, n_r_clad=2)
     T = steady_state_temperature(mesh, np.full(mesh["nr"], 0.8))
     assert T[-1] - 273.15 == pytest.approx(54.2, abs=0.6)
+
+
+def test_thermal_step_over_30_days_lands_on_steady_state():
+    """The thermal time constant L^2/(pi^2 alpha) is about an hour, so one 30-day
+    step from the dry profile must give the wet steady state, T_clad = 54.2 C."""
+    mesh = build_mesh(n_r_steel=3, n_r_ins=8, n_r_clad=2)
+    T0 = steady_state_temperature(mesh, np.full(mesh["nr"], 0.01))
+    wet = np.full(mesh["nr"], 0.8)
+    T = thermal_step(mesh, T0, wet, np.zeros(mesh["nr"]), 30 * 86400)
+    assert T[-1] - 273.15 == pytest.approx(54.2, abs=0.6)

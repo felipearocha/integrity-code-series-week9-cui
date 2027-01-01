@@ -6,7 +6,7 @@ BCs:
   T(r_i) = T_process           (Dirichlet inner wall)
   -lambda*dT/dr|r_o_clad = h*(T-T_inf) + eps*sigma*(T^4-T_inf^4)  (Robin outer)
 
-Solved with Crank-Nicolson (theta=0.5) on the radial grid.
+Solved with backward Euler on the radial grid.
 """
 
 import numpy as np
@@ -47,7 +47,7 @@ def rho_cp_eff(theta_w, is_ins):
 
 def build_thermal_system(mesh, T, theta_w, Q_corr, dt):
     """
-    Build tridiagonal system for Crank-Nicolson thermal step.
+    Build tridiagonal system for one implicit thermal step.
     Returns (ab, rhs) for scipy solve_banded (banded form).
     """
     r = mesh["r"]
@@ -78,7 +78,8 @@ def build_thermal_system(mesh, T, theta_w, Q_corr, dt):
     diag[0] = 1.0
     rhs[0] = T_PROCESS
 
-    # Interior nodes (Crank-Nicolson)
+    # Interior nodes (backward Euler: dt is far longer than the thermal time
+    # constant, where Crank-Nicolson rings undamped)
     for i in range(1, nr - 1):
         drm = dr[i - 1]  # dr to left
         drp = dr[i]  # dr to right
@@ -88,20 +89,14 @@ def build_thermal_system(mesh, T, theta_w, Q_corr, dt):
         lp = lam_half[i]
         rc = rhocp[i]
         rc_dt = rc / dt
-        coeff_m = lm * rm / (drm * r[i])
-        coeff_p = lp * rp / (drp * r[i])
+        dr_avg = 0.5 * (drm + drp)
+        coeff_m = lm * rm / (drm * r[i] * dr_avg)
+        coeff_p = lp * rp / (drp * r[i] * dr_avg)
 
-        lower[i - 1] = -0.5 * coeff_m
-        diag[i] = rc_dt + 0.5 * (coeff_m + coeff_p)
-        upper[i] = -0.5 * coeff_p
-
-        # RHS (explicit half from current step)
-        rhs[i] = (
-            (rc_dt - 0.5 * (coeff_m + coeff_p)) * T[i]
-            + 0.5 * coeff_m * T[i - 1]
-            + 0.5 * coeff_p * T[i + 1]
-            + Q_corr[i]
-        )
+        lower[i - 1] = -coeff_m
+        diag[i] = rc_dt + coeff_m + coeff_p
+        upper[i] = -coeff_p
+        rhs[i] = rc_dt * T[i] + Q_corr[i]
 
     # Outer BC (Robin: convection + radiation), linearise radiation
     i = nr - 1
