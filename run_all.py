@@ -32,7 +32,7 @@ print(
 print(f"  Monotone: {np.all(np.diff(result['wl']) >= -1e-10)}")
 
 # [2] Benchmarks
-print("\n[2/9] Validation benchmarks...")
+print("\n[2/9] Verification benchmarks...")
 import validation.benchmarks as bm
 
 bm.benchmark_steady_state_T()

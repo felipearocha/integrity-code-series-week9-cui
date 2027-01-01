@@ -635,7 +635,7 @@
   <tr>
     <td>Test coverage</td>
     <td>n/a</td>
-    <td>162 unit + integration tests, 5 analytical benchmarks (Faraday 0.034 %, Arrhenius 0 %)</td>
+    <td>165 unit + integration tests, 5 analytical benchmarks (Faraday 0.034 %, Arrhenius 0 %)</td>
     <td><span class="badge">New</span></td>
   </tr>
 </table>
@@ -672,7 +672,7 @@
   <tr><td>Adjoint formulation</td><td class="gate-fail">NOT IMPLEMENTED</td><td>Out of scope for v1.1.0. The 1D single-parameter inverse uses golden-section line search; finite-difference cost is negligible at this dimensionality.</td></tr>
   <tr><td>2D axisymmetric coupling along $z$</td><td class="gate-fail">NOT IMPLEMENTED</td><td>Geometry mesh has axial nodes but PDE solvers are 1D radial. Documented as known limitation; future work.</td></tr>
   <tr><td>Cybersecurity (STRIDE on DFOS)</td><td class="gate-pass">PASS</td><td>Threat model in README; SHA-256 audit chain with tamper detection (regression-tested); OT-segment VLAN for DFOS network.</td></tr>
-  <tr><td>Reproducibility</td><td class="gate-pass">PASS</td><td>162 tests, 5 benchmarks, $\sim 2$ min deterministic pipeline. CI matrix on Python 3.11&ndash;3.13 &times; Ubuntu/macOS/Windows. Generated artefacts attached to GitHub release.</td></tr>
+  <tr><td>Reproducibility</td><td class="gate-pass">PASS</td><td>165 tests, 5 benchmarks, $\sim 2$ min deterministic pipeline. CI matrix on Python 3.11&ndash;3.13 &times; Ubuntu/macOS/Windows. Generated artefacts attached to GitHub release.</td></tr>
 </table>
 
 <hr class="section-rule">

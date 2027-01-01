@@ -9,9 +9,9 @@
 - API surface:
 - Tests / benchmarks:
 
-## Validation
+## Verification
 
-- [ ] `pytest tests/ -v` — all 162 tests pass locally
+- [ ] `pytest tests/ -v` — all 165 tests pass locally
 - [ ] `python validation/benchmarks.py` — all 5 benchmarks pass
 - [ ] `python run_all.py` — pipeline completes; figures regenerate cleanly
 - [ ] `ruff check .` and `ruff format --check .` clean
