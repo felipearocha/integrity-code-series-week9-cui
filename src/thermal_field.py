@@ -14,6 +14,7 @@ from scipy.linalg import solve_banded
 
 from src.constants import (
     CLAD_EMISS,
+    CLAD_K,
     H_CONV,
     INS_CP_DRY,
     INS_K_DRY,
@@ -55,11 +56,15 @@ def build_thermal_system(mesh, T, theta_w, Q_corr, dt):
     ins_mask = np.zeros(nr, dtype=bool)
     ins_mask[ins_sl] = True
 
-    lam = np.array([lambda_eff(theta_w[i], ins_mask[i]) for i in range(nr)])
     rhocp = np.array([rho_cp_eff(theta_w[i], ins_mask[i]) for i in range(nr)])
 
-    # Half-point conductivities
-    lam_half = 0.5 * (lam[:-1] + lam[1:])
+    # Conductivity of each interval from the material that fills it. The node at
+    # r_o is steel and the node at r_ins is insulation, so averaging nodal values
+    # would give the adjacent layer the wrong material.
+    lam_half = np.full(nr - 1, STEEL_K)
+    for j in range(ins_sl.start - 1, ins_sl.stop - 1):  # r_o to r_ins
+        lam_half[j] = lambda_eff(theta_w[max(j, ins_sl.start) : j + 2].mean(), True)
+    lam_half[ins_sl.stop - 1 :] = CLAD_K
     dr = np.diff(r)
     r_half = 0.5 * (r[:-1] + r[1:])
 
