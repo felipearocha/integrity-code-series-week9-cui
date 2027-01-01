@@ -145,7 +145,7 @@ def plot_iso_risk(mc_result, out_path="assets/figures/panel_f_iso_risk.png"):
     if valid.sum() > 4:
         TT, SS = np.meshgrid(tc_mid, sm_mid)
         pts = np.column_stack([TT[valid.T], SS[valid.T]])
-        vals = pof_grid[valid]
+        vals = pof_grid.T[valid.T]  # same cell order as pts
         g_tc = np.linspace(tc_mid.min(), tc_mid.max(), 40)
         g_sm = np.linspace(sm_mid.min(), sm_mid.max(), 40)
         GT, GS = np.meshgrid(g_tc, g_sm)

@@ -339,3 +339,29 @@ def test_baseline_ends_at_the_requested_horizon():
     from src.coupled_solver import run_baseline
 
     assert run_baseline(dt_days=30, n_years=10)["t_yr"][-1] == pytest.approx(10.0, abs=1e-9)
+
+
+def test_iso_risk_cells_keep_their_own_pof(monkeypatch, tmp_path):
+    """Failure depends on theta_crit only, so every interpolation node must carry
+    the PoF of its own theta_crit column."""
+    import scipy.interpolate
+
+    from src.constants import MAX_WL_FRAC, PIPE_WT
+    from visualization.plot_analysis import plot_iso_risk
+
+    real, seen = scipy.interpolate.griddata, {}
+
+    def spy(points, values, xi, **kw):
+        seen["p"], seen["v"] = points, values
+        return real(points, values, xi, **kw)
+
+    monkeypatch.setattr(scipy.interpolate, "griddata", spy)
+    rng = np.random.default_rng(0)
+    theta = rng.uniform(0.03, 0.10, 20_000)
+    S = 10 ** rng.uniform(-7, -5, 20_000)
+    edges = np.linspace(theta.min(), theta.max(), 20)
+    limit = PIPE_WT * 1000 * MAX_WL_FRAC
+    wl = np.where(theta >= edges[10], 2 * limit, 0.0)
+    mc = {"params": {"theta_crit": theta, "S_mag": S}, "wall_loss": wl}
+    plot_iso_risk(mc, out_path=str(tmp_path / "f.png"))
+    assert np.array_equal(seen["v"], (seen["p"][:, 0] > edges[10]).astype(float))
