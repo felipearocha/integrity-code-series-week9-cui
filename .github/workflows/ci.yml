@@ -146,7 +146,10 @@ jobs:
           pip install -e .
           pip install pip-audit
       - name: Audit dependencies
-        run: pip-audit -r requirements.txt --strict
+        # GHSA-rr9w-vmjp-9cg9 (Pillow ImageMath divide/modulo crash): no fixed release
+        # exists, and this package never calls ImageMath or opens external images.
+        # Drop the exception once a fixed Pillow is published.
+        run: pip-audit -r requirements.txt --strict --ignore-vuln CVE-2026-137940
 
   ci-pass:
     name: All checks passed
