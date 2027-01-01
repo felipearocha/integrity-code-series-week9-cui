@@ -74,8 +74,8 @@ insulations on a guarded hot pipe. The measured moisture (water mass over wet ma
 a volume fraction with the on-pipe densities of 102 and 95 kg/m3. Only water volume fractions up to
 0.014 are covered, against 0.80 in the model. The apparent slope from dry to the wettest point is
 0.44 and 1.1 W/m/K per unit volume fraction at about 20 C, and 2.6 and 5.5 at about 85 C; the model
-uses 0.6 and has no temperature term. At 85 C the measured value probably includes vapour transport
-of heat, which the model does not have.
+uses 0.6 and has no temperature term. The authors report evaporation and drying during the 85 C
+tests; the model has neither.
 
 **Corrosion rate** (`wall_loss_rate`; Yang & Liu 2022,
 [doi:10.1155/2022/6681008](https://doi.org/10.1155/2022/6681008), and Hou et al. 2020,

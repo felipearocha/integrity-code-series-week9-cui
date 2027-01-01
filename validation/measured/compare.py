@@ -136,7 +136,8 @@ def main(out=HERE / "comparison.png"):
     b.set_xlabel("temperature [C]")
     b.set_ylabel("corrosion rate [mm/yr]")
     b.set_title("Corrosion rate under wet mineral wool")
-    b.legend(fontsize=8)
+    b.set_ylim(top=100.0)  # headroom so the legend hides no point
+    b.legend(fontsize=8, ncols=2, loc="upper center")
 
     fig.tight_layout()
     fig.savefig(out, dpi=150)

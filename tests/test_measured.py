@@ -13,6 +13,11 @@ def test_conductivity_data_match_source():
         0.036, 0.040, 0.042, 0.073, 0.050, 0.109,
     ]  # fmt: skip
     assert {(r["sample"], r["density_kg_m3"]) for r in rows} == {("A", "102"), ("B", "95")}
+    # Table 2, actual moisture: A 5.9 and 11.8 %, B 5.8 and 11.6 %
+    assert [r["moisture_wt_pct"] for r in rows] == [
+        "0", "0", "5.9", "5.9", "11.8", "11.8",
+        "0", "0", "5.8", "5.8", "11.6", "11.6",
+    ]  # fmt: skip
     # 11.8 % of wet mass: 11.8/88.2 kg water per kg dry wool, times 102 kg/m3, over 1000 kg/m3
     assert compare.theta_from_wet_mass_pct(11.8, 102.0) == pytest.approx(0.013646, abs=1e-6)
 
