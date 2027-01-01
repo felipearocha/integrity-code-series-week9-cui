@@ -1,7 +1,7 @@
 """
 Extended test suite to reach 150+ total. ~70 additional tests.
 Covers: physics monotonicity, regression locks, convergence, edge cases,
-integration chains, validation benchmark wrappers.
+integration chains, benchmark wrappers.
 """
 
 import os

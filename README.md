@@ -3,7 +3,7 @@
 [![CI](https://github.com/felipearocha/integrity-code-series-week9-cui/actions/workflows/ci.yml/badge.svg)](https://github.com/felipearocha/integrity-code-series-week9-cui/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
-[![Tests: 162 passing](https://img.shields.io/badge/tests-162%20passing-brightgreen.svg)](tests)
+[![Tests: 165 passing](https://img.shields.io/badge/tests-165%20passing-brightgreen.svg)](tests)
 [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20172508.svg)](https://doi.org/10.5281/zenodo.20172508)
 
@@ -52,6 +52,54 @@ Wall loss is controlled by the two kinetic parameters. The insulation wets withi
 in the baseline, so the moisture source hardly matters over 10 years. Figures are generated in
 `assets/figures/` by `run_all.py` and attached to GitHub releases; they are not stored in the
 repository.
+
+## Comparison with measurements
+
+`python validation/measured/compare.py` runs the model as it is against published measurements. No
+constant was fitted to these data. `validation/benchmarks.py` only checks the code against its own
+equations (verification).
+
+![Left: measured wet mineral wool conductivity at about 20 and 85 C against the model line. Right: measured corrosion rates under wet mineral wool, all far above the model curve](validation/measured/comparison.png)
+
+| Sub-model and data | n | model/measured: mean | median | COV | within a factor of 2 |
+|---|---|---|---|---|---|
+| Insulation conductivity, about 20 C | 6 | 1.08 | 1.11 | 0.07 | 100% |
+| Insulation conductivity, about 85 C | 6 | 0.73 | 0.69 | 0.30 | 83% |
+| Insulation conductivity, all | 12 | 0.90 | 0.98 | 0.27 | 92% |
+| Wet corrosion rate, 50 to 93 C | 4 | 0.027 | 0.015 | 1.25 | 0% |
+
+**Insulation conductivity** (`lambda_eff`; Sinyavin et al. 2025,
+[doi:10.3390/en18226074](https://doi.org/10.3390/en18226074), CC BY 4.0): two mineral wool pipe
+insulations on a guarded hot pipe. The measured moisture (water mass over wet mass) is converted to
+a volume fraction with the on-pipe densities of 102 and 95 kg/m3. Only water volume fractions up to
+0.014 are covered, against 0.80 in the model. The apparent slope from dry to the wettest point is
+0.44 and 1.1 W/m/K per unit volume fraction at about 20 C, and 2.6 and 5.5 at about 85 C; the model
+uses 0.6 and has no temperature term. At 85 C the measured value probably includes vapour transport
+of heat, which the model does not have.
+
+**Corrosion rate** (`wall_loss_rate`; Yang & Liu 2022,
+[doi:10.1155/2022/6681008](https://doi.org/10.1155/2022/6681008), and Hou et al. 2020,
+[doi:10.1038/s41529-020-00144-3](https://doi.org/10.1038/s41529-020-00144-3), both CC BY 4.0): only
+wet, isothermal, uninhibited cases are compared, and the model has no electrolyte input (0.01 wt%
+NaCl and artificial seawater are treated alike). **The model under-predicts by a factor of 13 to
+600.** Between 50 and 93 C the model rate rises 6.5 times, while the measured rate rises from 0.059
+to 0.068 mm/yr. The two Hou values are the top and bottom of one pipe and differ by 9 times, which a
+1D model cannot reproduce. The rows not compared also show a limit: wet-dry cycling gave about 5
+times the constant-wet rate in Yang & Liu, and in this model a dry period can only lower the rate.
+
+**Not validated**
+
+- **Moisture transport and drying.** Dragovic et al. 2024
+  ([doi:10.1016/j.psep.2024.08.016](https://doi.org/10.1016/j.psep.2024.08.016)) added 63, 125 and
+  250 mL of water to a reservoir on a vertical 70 C pipe under mineral wool and measured reservoir
+  dry-out at 8.6, 15 and 29 h and insulation dry-out at 38, 92 and 120 h. No comparison is made:
+  the water is not initially in the wool, it leaves as vapour along the pipe through an opening in
+  the cladding, and the measurement is gas humidity. The model is radial, carries liquid only, and
+  has no evaporation.
+- The temperature field, the coupling between the three fields, and wall loss over time.
+- Conductivity above a water volume fraction of 0.014 or above 87 C.
+- Corrosion at the 120 C process temperature of the baseline, and wet-dry or temperature cycling.
+- The moisture diffusivity, `theta_crit`, the inverse problem, the Monte Carlo and the FAD.
 
 ## Governing Equations
 
@@ -192,8 +240,9 @@ cd integrity-code-series-week9-cui
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python run_all.py        # about 1-2 min on a laptop; produces 7 figures + 1 GIF + audit_chain.json
-pytest tests/ -v         # 162 tests
-python validation/benchmarks.py   # 5 analytical benchmarks
+pytest tests/ -v         # 165 tests
+python validation/benchmarks.py   # 5 analytical benchmarks (verification)
+python validation/measured/compare.py   # comparison with measurements
 ```
 
 ## Limitations
@@ -209,7 +258,8 @@ python validation/benchmarks.py   # 5 analytical benchmarks
   has no term for the second.
 - **Corrosion rates are not calibrated.** The baseline rate of about 0.014 mm/yr is far below the
   field rates of up to 1.2 mm/yr reported by Cuervo & McQueen (2022). $i_{0,\mathrm{ref}}$ and
-  $\eta$ are `[ASSUMED]`, so PoF values here are not field estimates.
+  $\eta$ are `[ASSUMED]`, so PoF values here are not field estimates. Against laboratory data the
+  wet rate is 13 to 600 times low (see [Comparison with measurements](#comparison-with-measurements)).
 - **The FAD treats uniform wall loss as a crack** of depth $W_L$, with $K_{\mathrm{mat}}$ `[ASSUMED]`.
 - **Standards.** API 579-1 and API RP 583 were not checked against the standards themselves. The
   FAD curve comes from a published paper that quotes API 579-1, and the 50-175 C range is a
@@ -242,7 +292,8 @@ integrity-code-series-week9-cui/
 ├── docs/
 │   └── equations.html        Rendered (MathJax) governing-equations reference
 ├── validation/
-│   └── benchmarks.py
+│   ├── benchmarks.py         Analytical benchmarks (verification)
+│   └── measured/             Published measurements and comparison script
 ├── visualization/
 │   ├── plot_fields.py
 │   ├── plot_mc_dist.py
@@ -252,6 +303,7 @@ integrity-code-series-week9-cui/
 │   ├── test_geometry_thermal.py
 │   ├── test_moisture_electrochemistry.py
 │   ├── test_extended.py
+│   ├── test_measured.py
 │   └── test_remaining.py
 ├── assets/figures/           7 PNG panels (300 DPI), generated by run_all.py
 ├── assets/animations/        cui_moisture_front.gif

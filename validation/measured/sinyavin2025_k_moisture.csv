@@ -1,0 +1,17 @@
+# Sinyavin et al., Energies 18 (2025) 6074, doi:10.3390/en18226074. Licence: CC BY 4.0.
+# Mineral (rock) wool pipe insulation on a guarded hot pipe, distilled water injected.
+# lambda and temperature: text of Sections 4.4-4.5. Measured moisture and density on the pipe: Table 2.
+# moisture_wt_pct is water mass / wet material mass (Section 3.3, Eq. 6). Dry rows are 0.
+sample,moisture_nominal_wt_pct,moisture_wt_pct,density_kg_m3,T_C,lambda_W_mK,uncertainty_W_mK
+A,0,0,102,19.5,0.036,0.002
+A,0,0,102,86.4,0.042,0.003
+A,6,5.9,102,19.4,0.039,0.002
+A,6,5.9,102,84.2,0.058,0.009
+A,12,11.8,102,19.4,0.042,0.005
+A,12,11.8,102,82.7,0.077,0.009
+B,0,0,95,20.9,0.036,0.001
+B,0,0,95,86.6,0.040,0.002
+B,6,5.8,95,20.9,0.042,0.005
+B,6,5.8,95,85.6,0.073,0.009
+B,12,11.6,95,20.9,0.050,0.004
+B,12,11.6,95,84.4,0.109,0.014

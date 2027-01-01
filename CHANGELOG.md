@@ -7,6 +7,12 @@ this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Comparison with published measurements (`validation/measured/`): wet mineral wool conductivity
+  (12 points, model/measured median 0.98, 0.69 at about 85 C) and wet corrosion rate (4 points,
+  model 13 to 600 times low). Moisture transport and drying remain not validated. No model change.
+
 ### Fixed (docs/metadata) - repository audit
 
 - README, `CITATION.cff` and `.zenodo.json` no longer describe the model as
