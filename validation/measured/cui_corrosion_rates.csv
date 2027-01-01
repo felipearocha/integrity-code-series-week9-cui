@@ -1,7 +1,7 @@
 # Carbon steel corrosion rates (mass loss) under mineral wool insulation.
 # Yang & Liu, Int. J. Corrosion 2022, doi:10.1155/2022/6681008. Licence: CC BY 4.0.
 #   X70 rings, 0.01 wt% NaCl, 7 days; bar values read from the vector drawing of Fig. 3.
-# Hou, Pojtanabuntoeng & Iannuzzi, npj Mater. Degrad. 4 (2020) 39, doi:10.1038/s41529-020-00144-3.
+# Hou, Pojtanabuntoeng & Iannuzzi, npj Materials Degradation 4 (2020) 39, doi:10.1038/s41529-020-00144-3.
 #   Licence: CC BY 4.0. G10220 half rings, artificial seawater; rates from the text ("Corrosion rate and
 #   maximum pit depths"; test 3 is given as "around 0.09"), conditions from Table 1 and Methods.
 # compared = yes: wet throughout, isothermal, no inhibitor (what the model can represent).
