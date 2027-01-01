@@ -141,8 +141,9 @@ def run_baseline(dt_days=30.0, n_years=10.0):
     nr = mesh["nr"]
     theta0 = np.full(nr, THETA_INIT)
     T0 = steady_state_temperature(mesh, theta0)
-    dt_s = dt_days * 24.0 * 3600.0
-    n_steps = int(n_years * 365.25 / dt_days)
+    # Whole steps that end exactly at n_years; dt_days is the nominal step.
+    n_steps = round(n_years * 365.25 / dt_days)
+    dt_s = n_years * 365.25 * 24.0 * 3600.0 / n_steps
     result = run_coupled(mesh, T0, theta0, dt_s, n_steps, holiday=True)
     assert result["wl"][0] == 0.0, "wl(t=0) must be zero"
     assert np.all(np.diff(result["wl"]) >= -1e-9), "wl must be monotone"

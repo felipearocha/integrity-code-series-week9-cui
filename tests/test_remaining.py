@@ -332,3 +332,10 @@ class TestVisualizationOutputs:
         os.makedirs(os.path.dirname(out), exist_ok=True)
         plot_fad(result, out_path=out)
         self._check(out)
+
+
+def test_baseline_ends_at_the_requested_horizon():
+    """10 yr in nominal 30-day steps is 121.75 steps; truncating stopped at 9.94 yr."""
+    from src.coupled_solver import run_baseline
+
+    assert run_baseline(dt_days=30, n_years=10)["t_yr"][-1] == pytest.approx(10.0, abs=1e-9)
